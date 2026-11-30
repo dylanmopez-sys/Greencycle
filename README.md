@@ -2,7 +2,7 @@
 
 Aplicación web gamificada donde cada persona usuaria administra un vivero digital. Cada árbol tiene un tipo, nivel, salud, progreso y estado, y el servidor controla las reglas del juego. Proyecto desarrollado para el curso **TM4100**, sobre la plantilla base de Laravel proporcionada por el profesor.
 
-## Alcance actual (Sprint 1 y Sprint 2)
+## Alcance actual (Sprint 1, Sprint 2 y Sprint 3)
 
 Al finalizar esta entrega, una persona usuaria puede:
 - Registrarse e iniciar sesión mediante Laravel Sanctum.
@@ -13,10 +13,18 @@ Al finalizar esta entrega, una persona usuaria puede:
 - Cuidar un árbol propio: suma progreso, recupera 20 puntos de salud (máximo 100), sube de nivel cada 5 cuidados y pasa a `MATURE` al llegar al nivel 10.
 - El servidor aplica un cooldown de 60 minutos entre cuidados y no permite cuidar árboles que no estén en estado `ACTIVE`.
 - Solo el dueño del árbol puede cuidarlo (si no lo es, responde 403).
+- Consultar el saldo de monedas virtuales.
+- Visualizar el catálogo de artículos de la tienda.
+- Comprar artículos mediante monedas virtuales.
+- Validar el saldo disponible antes de realizar una compra.
+- Consultar los artículos disponibles en el inventario personal.
+- Utilizar artículos en árboles propios en estado ACTIVE.
+- Actualizar automáticamente el saldo y las cantidades del inventario.
+- Acceder a la tienda y al inventario mediante interfaces adaptables a dispositivos móviles.
 
 Todos los endpoints de árboles están protegidos: requieren autenticación y cada persona solo puede ver o crear árboles propios.
 
-Pendiente para próximas entregas: deterioro de salud por tiempo y Scheduler, cosecha, monedas, tienda, inventario y mejoras. Las tablas `items`, `inventory`, `purchases` y `active_effects` ya existen en las migraciones, pero su lógica todavía no está implementada.
+La lógica de tienda, compras e inventario se encuentra implementada. Queda pendiente verificar la integración definitiva de los efectos de los artículos, la cosecha y el deterioro automático de los árboles.
 
 ## Propósito
 
@@ -175,6 +183,27 @@ Todos los endpoints responden en formato JSON bajo el prefijo `/api`.
 | GET | `/api/trees/{id}` | Consulta el detalle de un árbol propio. | Sí |
 | POST | `/api/trees` | Planta un árbol (body: `seed_id`). | Sí |
 | POST | `/api/trees/{tree}/care` | Aplica un cuidado a un árbol propio (403 si es ajeno; 409 si hay cooldown o el estado no es `ACTIVE`). | Sí |
+| GET | `/api/shop/items` | Consulta el catálogo de artículos. | Sí |
+| POST | `/api/shop/purchases` | Compra un artículo utilizando monedas. | Sí |
+| GET | `/api/inventory` | Consulta el inventario personal. | Sí |
+| POST | `/api/inventory/{item}/use` | Utiliza un artículo en un árbol propio. | Sí |
+
+
+## Usuario de demostración
+
+Para facilitar las pruebas del sistema, se proporciona un usuario de demostración:
+
+- Correo: demo@greencycle.test
+- Contraseña: password
+- Saldo inicial: 100 monedas.
+
+El usuario cuenta con árboles de prueba en diferentes estados.
+
+Para cargar los datos de demostración:
+
+    php artisan db:seed
+
+Estas credenciales son exclusivamente para el ambiente de desarrollo.
 
 ## Comprobaciones del proyecto
 
@@ -186,6 +215,14 @@ Antes de crear un commit o un pull request, ejecute las siguientes comprobacione
 php artisan test
 ```
 Incluye `tests/Feature/TreeCareTest.php`, con 5 escenarios del endpoint de cuidado: cuidado exitoso, cooldown, ascenso de nivel, `MATURE` y acceso a un árbol ajeno.
+
+También se incluyen las siguientes pruebas:
+
+- `ShopTest.php`: 5 pruebas de compras, saldo y autenticación.
+- `InventoryTest.php`: 5 pruebas de utilización de artículos, propiedad y restricciones.
+- `TreeCareEdgeCasesTest.php`: 4 pruebas de estados del árbol y límites de salud.
+
+Las 14 pruebas adicionales se ejecutaron correctamente en el ambiente local utilizando SQLite en memoria.
 
 ### Comprobar el formato del código PHP
 
@@ -285,8 +322,13 @@ git pull origin main
 ## Equipo y atribuciones
 
 - Ana Benavides Zúñiga
-- Alessandro López Palma
 - Dylan Molina López
+
+## Uso de inteligencia artificial
+
+Se utilizaron herramientas de inteligencia artificial como Claude y ChatGPT para apoyar la planificación, generación de código, resolución de errores y elaboración de pruebas automatizadas.
+
+El código generado fue integrado, revisado y probado en el ambiente de desarrollo local.
 
 ## Estado del proyecto
 
