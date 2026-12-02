@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-
 Route::view('/login', 'login')->name('login');
 Route::view('/tienda', 'shop')->name('shop');
 Route::view('/inventario', 'inventory')->name('inventory');
