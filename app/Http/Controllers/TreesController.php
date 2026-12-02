@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
+use App\Models\ActiveEffect;
 use App\Models\Trees;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TreesController extends Controller
 {
@@ -12,8 +14,8 @@ class TreesController extends Controller
     public function create(Request $request)
     {
         $tree = new Trees();
-         $request->validate([
-        'seed_id' => ['required', 'integer', 'exists:seeds,id'],
+        $request->validate([
+            'seed_id' => ['required', 'integer', 'exists:seeds,id'],
         ]);
 
         $tree->user_id = $request->user()->id;
@@ -26,18 +28,18 @@ class TreesController extends Controller
 
         $tree->save();
 
-        return response()->json($tree,201);
+        return response()->json($tree, 201);
     }
 
-    // Mostrar toda la lista de arboles
+    // Listar los arboles del usuario
     public function index(Request $request)
     {
-         $trees = Trees::where('user_id', $request->user()->id)->get();
+        $trees = Trees::where('user_id', $request->user()->id)->get();
 
         return response()->json($trees);
     }
 
-    // Consulta un arbol por su id
+    // Consultar un arbol
     public function show(Request $request, $id)
     {
         $tree = Trees::where('id', $id)
@@ -51,13 +53,11 @@ class TreesController extends Controller
         return response()->json($tree);
     }
 
-    // Aplicar un cuidado a un arbol
+    // Aplicar un cuidado
     public function care(Request $request, Trees $tree)
     {
-        // 3.1 Autorizacion: si el arbol no es del usuario, responde 403
         $this->authorize('care', $tree);
 
-        // 3.2 Estado terminal: DEAD, MATURE y HARVESTED no se pueden cuidar
         if ($tree->status !== 'ACTIVE') {
             return response()->json([
                 'error' => 'El árbol no puede recibir cuidados porque su estado es ' . $tree->status . '.',
@@ -65,7 +65,6 @@ class TreesController extends Controller
             ], 409);
         }
 
-        // 3.3 Cooldown: no se puede cuidar antes de next_care_at
         if ($tree->next_care_at && now()->lt($tree->next_care_at)) {
             return response()->json([
                 'error' => 'El árbol se encuentra en período de enfriamiento.',
@@ -73,7 +72,6 @@ class TreesController extends Controller
             ], 409);
         }
 
-        // 3.4 Reglas de cuidado y progreso (todo se calcula en el servidor)
         $tree->progress += 1;
         $tree->health = min(100, $tree->health + 20);
 
@@ -91,7 +89,6 @@ class TreesController extends Controller
         $tree->next_care_at = now()->addMinutes(60);
         $tree->save();
 
-        // 4. Respuesta exitosa
         return response()->json([
             'message' => 'Cuidado aplicado con éxito',
             'tree' => [
@@ -104,6 +101,45 @@ class TreesController extends Controller
             ],
         ], 200);
     }
-    
-   
+
+    // Cosechar un arbol maduro
+    public function harvest(Request $request, Trees $tree)
+    {
+        $this->authorize('harvest', $tree);
+
+        return DB::transaction(function () use ($tree) {
+            $tree = Trees::whereKey($tree->id)->lockForUpdate()->firstOrFail();
+
+            if ($tree->status !== 'MATURE') {
+                return response()->json([
+                    'error' => 'Solo se puede cosechar un árbol en estado MATURE.',
+                    'status' => $tree->status,
+                ], 409);
+            }
+
+            $special = ActiveEffect::where('tree_id', $tree->id)
+                ->where('effect_type', 'SPECIAL_SEED')
+                ->exists();
+            $reward = $special ? 7 : 10;
+
+            $user = User::whereKey($tree->user_id)->lockForUpdate()->firstOrFail();
+            $user->coins += $reward;
+            $user->save();
+
+            $tree->status = 'HARVESTED';
+            $tree->harvested_at = now();
+            $tree->save();
+
+            return response()->json([
+                'message' => 'Cosecha realizada con éxito',
+                'reward' => $reward,
+                'coins' => $user->coins,
+                'tree' => [
+                    'id' => $tree->id,
+                    'status' => $tree->status,
+                    'harvested_at' => $tree->harvested_at,
+                ],
+            ], 200);
+        });
+    }
 }

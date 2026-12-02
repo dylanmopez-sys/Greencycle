@@ -16,4 +16,9 @@ class TreesPolicy
     {
         return $user->id === $tree->user_id;
     }
+
+    public function harvest(User $user, Trees $tree): bool
+    {
+        return $user->id === $tree->user_id;
+    }
 }

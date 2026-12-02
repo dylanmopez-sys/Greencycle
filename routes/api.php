@@ -6,8 +6,7 @@ use App\Http\Controllers\ShopController;
 use App\Http\Controllers\TreesController;
 use Illuminate\Support\Facades\Route;
 
-// Anyone can register or log in; throttle:5,1 caps abuse at 5 attempts per minute per IP.
-Route::post('register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register');
+// Cualquier persona puede registrarse o iniciar sesión; throttle:5,1 limita a 5 intentos por minuto por IP.Route::post('register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register');
 
 Route::post('login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login');
 Route::middleware('auth:sanctum')->group(function (): void {
@@ -19,6 +18,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/trees/{id}', [TreesController::class, 'show']);
     Route::post('/trees', [TreesController::class, 'create']);
     Route::post('/trees/{tree}/care', [TreesController::class, 'care']);
+    Route::post('/trees/{tree}/harvest', [TreesController::class, 'harvest']);
 
     Route::get('/shop/items', [ShopController::class, 'index']);
     Route::post('/shop/purchases', [ShopController::class, 'store']);
