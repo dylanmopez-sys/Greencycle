@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
@@ -20,7 +19,7 @@ class AuthController extends Controller
     {
         // The "hashed" cast on User::password takes care of hashing this for us
         $user = User::create($request->validated());
-        
+
         $user->refresh();
 
         // "api" is just a label for the token, it shows up later in personal_access_tokens.name

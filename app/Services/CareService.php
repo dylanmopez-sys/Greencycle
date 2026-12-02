@@ -8,9 +8,13 @@ use App\Models\Trees;
 class CareService
 {
     public const COOLDOWN_MINUTES = 60;
+
     public const ACCELERATED_COOLDOWN_MINUTES = 30;
+
     public const CARES_PER_LEVEL = 5;
+
     public const SPECIAL_CARES_PER_LEVEL = 3;
+
     public const MAX_LEVEL = 10;
 
     // Indica si el arbol tiene un efecto vigente del tipo indicado

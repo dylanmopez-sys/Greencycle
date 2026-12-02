@@ -29,7 +29,7 @@ class TreeCareTest extends TestCase
         ], $datos));
     }
 
-        // 1. Cuidado exitoso: sube el progreso y se fija el próximo cuidado
+    // 1. Cuidado exitoso: sube el progreso y se fija el próximo cuidado
     public function test_cuidado_exitoso(): void
     {
         $user = User::factory()->create();
@@ -48,7 +48,7 @@ class TreeCareTest extends TestCase
         $this->assertNotNull($tree->next_care_at);
     }
 
-        // 2. Cooldown: la segunda petición seguida da 409 y no cambia el progreso
+    // 2. Cooldown: la segunda petición seguida da 409 y no cambia el progreso
     public function test_bloqueo_por_cooldown(): void
     {
         $user = User::factory()->create();
@@ -65,7 +65,7 @@ class TreeCareTest extends TestCase
         $this->assertEquals(1, $tree->fresh()->progress);
     }
 
-        // 3. Ascenso de nivel: 5 cuidados válidos -> nivel 1 y progreso 0
+    // 3. Ascenso de nivel: 5 cuidados válidos -> nivel 1 y progreso 0
     public function test_ascenso_de_nivel(): void
     {
         $user = User::factory()->create();
@@ -82,7 +82,7 @@ class TreeCareTest extends TestCase
         $this->assertEquals(0, $tree->progress);
     }
 
-        // 4. MATURE: nivel 9 con progreso 4, un cuidado lo lleva a nivel 10 y MATURE
+    // 4. MATURE: nivel 9 con progreso 4, un cuidado lo lleva a nivel 10 y MATURE
     public function test_evolucion_a_mature(): void
     {
         $user = User::factory()->create();
@@ -98,7 +98,7 @@ class TreeCareTest extends TestCase
         $this->assertEquals('MATURE', $tree->fresh()->status);
     }
 
-        // 5. Recurso cruzado: cuidar el árbol de otro usuario devuelve 403
+    // 5. Recurso cruzado: cuidar el árbol de otro usuario devuelve 403
     public function test_no_puede_cuidar_arbol_de_otro_usuario(): void
     {
         $dueno = User::factory()->create();
@@ -111,6 +111,4 @@ class TreeCareTest extends TestCase
         $response->assertForbidden();
         $this->assertEquals(0, $tree->fresh()->progress);
     }
-
-
 }

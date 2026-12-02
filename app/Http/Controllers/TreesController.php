@@ -14,7 +14,7 @@ class TreesController extends Controller
     // Plantar un arbol
     public function create(Request $request)
     {
-        $tree = new Trees();
+        $tree = new Trees;
         $request->validate([
             'seed_id' => ['required', 'integer', 'exists:seeds,id'],
         ]);
@@ -47,7 +47,7 @@ class TreesController extends Controller
             ->where('user_id', $request->user()->id)
             ->first();
 
-        if (!$tree) {
+        if (! $tree) {
             return response()->json([], 404);
         }
 
@@ -66,7 +66,7 @@ class TreesController extends Controller
 
             if ($tree->status !== 'ACTIVE') {
                 return response()->json([
-                    'error' => 'El árbol no puede recibir cuidados porque su estado es ' . $tree->status . '.',
+                    'error' => 'El árbol no puede recibir cuidados porque su estado es '.$tree->status.'.',
                     'status' => $tree->status,
                 ], 409);
             }
