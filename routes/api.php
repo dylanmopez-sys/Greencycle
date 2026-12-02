@@ -6,9 +6,10 @@ use App\Http\Controllers\ShopController;
 use App\Http\Controllers\TreesController;
 use Illuminate\Support\Facades\Route;
 
-// Cualquier persona puede registrarse o iniciar sesión; throttle:5,1 limita a 5 intentos por minuto por IP.Route::post('register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register');
+// Cualquier persona puede registrarse o iniciar sesión; throttle:5,1 limita a 5 intentos por minuto por IP.
+Route::post('register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register');
+Route::post('login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('api.login');
 
-Route::post('login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login');
 Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
