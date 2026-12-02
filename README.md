@@ -24,7 +24,7 @@ Al finalizar esta entrega, una persona usuaria puede:
 
 Todos los endpoints de árboles están protegidos: requieren autenticación y cada persona solo puede ver o crear árboles propios.
 
-La lógica de tienda, compras e inventario se encuentra implementada. Queda pendiente verificar la integración definitiva de los efectos de los artículos, la cosecha y el deterioro automático de los árboles.
+La lógica de tienda, compras, inventario, efectos de los ítems, cuidado y cosecha de árboles está implementada y cubierta por pruebas automatizadas.
 
 ## Propósito
 
@@ -46,7 +46,7 @@ Esta aplicación proporciona un entorno inicial para aprender y practicar:
 
 El proyecto utiliza las siguientes tecnologías:
 
-- PHP 8.5.
+- PHP 8.4 en producción (8.5 en desarrollo local con Herd)
 - Laravel 13.
 - Laravel Herd.
 - Blade.
@@ -187,23 +187,31 @@ Todos los endpoints responden en formato JSON bajo el prefijo `/api`.
 | POST | `/api/shop/purchases` | Compra un artículo utilizando monedas. | Sí |
 | GET | `/api/inventory` | Consulta el inventario personal. | Sí |
 | POST | `/api/inventory/{item}/use` | Utiliza un artículo en un árbol propio. | Sí |
+| POST | `/api/trees/{tree}/harvest` | Cosecha un árbol `MATURE` propio y acredita monedas (403 si es ajeno; 409 si no está `MATURE`). | Sí |
 
+La documentación completa de cada endpoint (cuerpos, respuestas y errores) está en el documento de endpoints entregado.
 
 ## Usuario de demostración
 
-Para facilitar las pruebas del sistema, se proporciona un usuario de demostración:
+Para facilitar las pruebas del sistema, se proporcionan usuarios de demostración:
 
 - Correo: demo@greencycle.test
 - Contraseña: password
 - Saldo inicial: 100 monedas.
 
-El usuario cuenta con árboles de prueba en diferentes estados.
+El usuario demo cuenta con árboles de prueba en diferentes estados (ACTIVE, DEAD y MATURE).
 
-Para cargar los datos de demostración:
+Usuario adicional sin monedas, para probar el error 409 de compra:
+
+- Correo: pobre@greencycle.test
+- Contraseña: password
+- Saldo inicial: 0 monedas.
+
+Para cargar los datos de demostración en desarrollo:
 
     php artisan db:seed
 
-Estas credenciales son exclusivamente para el ambiente de desarrollo.
+Estas credenciales existen en desarrollo y en el ambiente de producción desplegado en Render, para facilitar la evaluación.
 
 ## Comprobaciones del proyecto
 
@@ -332,4 +340,4 @@ El código generado fue integrado, revisado y probado en el ambiente de desarrol
 
 ## Estado del proyecto
 
-Las pruebas se ejecutan de forma local con `php artisan test`. El repositorio todavía no tiene integración continua configurada.
+La aplicación está desplegada en Render (https://greencycle-proyecto-tm4100.onrender.com) y conectada a Neon production. El repositorio cuenta con integración continua en GitHub Actions (calidad del código, pruebas e imagen Docker). Las pruebas también se pueden ejecutar localmente con `php artisan test`.
