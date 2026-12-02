@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActiveEffect;
 use App\Models\Trees;
 use App\Models\User;
+use App\Services\CareService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -75,22 +76,7 @@ class TreesController extends Controller
                 ], 409);
             }
 
-            $tree->progress += 1;
-            $tree->health = min(100, $tree->health + 20);
-
-            if ($tree->progress >= 5) {
-                $tree->level += 1;
-                $tree->progress = 0;
-            }
-
-            if ($tree->level >= 10) {
-                $tree->level = 10;
-                $tree->status = 'MATURE';
-            }
-
-            $tree->last_cared_at = now();
-            $tree->next_care_at = now()->addMinutes(60);
-            $tree->save();
+            CareService::apply($tree);
 
             return response()->json([
                 'message' => 'Cuidado aplicado con éxito',
