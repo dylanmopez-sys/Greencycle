@@ -58,48 +58,52 @@ class TreesController extends Controller
     {
         $this->authorize('care', $tree);
 
-        if ($tree->status !== 'ACTIVE') {
+        return DB::transaction(function () use ($tree) {
+            $tree = Trees::whereKey($tree->id)->lockForUpdate()->firstOrFail();
+
+            if ($tree->status !== 'ACTIVE') {
+                return response()->json([
+                    'error' => 'El árbol no puede recibir cuidados porque su estado es ' . $tree->status . '.',
+                    'status' => $tree->status,
+                ], 409);
+            }
+
+            if ($tree->next_care_at && now()->lt($tree->next_care_at)) {
+                return response()->json([
+                    'error' => 'El árbol se encuentra en período de enfriamiento.',
+                    'next_care_at' => $tree->next_care_at,
+                ], 409);
+            }
+
+            $tree->progress += 1;
+            $tree->health = min(100, $tree->health + 20);
+
+            if ($tree->progress >= 5) {
+                $tree->level += 1;
+                $tree->progress = 0;
+            }
+
+            if ($tree->level >= 10) {
+                $tree->level = 10;
+                $tree->status = 'MATURE';
+            }
+
+            $tree->last_cared_at = now();
+            $tree->next_care_at = now()->addMinutes(60);
+            $tree->save();
+
             return response()->json([
-                'error' => 'El árbol no puede recibir cuidados porque su estado es ' . $tree->status . '.',
-                'status' => $tree->status,
-            ], 409);
-        }
-
-        if ($tree->next_care_at && now()->lt($tree->next_care_at)) {
-            return response()->json([
-                'error' => 'El árbol se encuentra en período de enfriamiento.',
-                'next_care_at' => $tree->next_care_at,
-            ], 409);
-        }
-
-        $tree->progress += 1;
-        $tree->health = min(100, $tree->health + 20);
-
-        if ($tree->progress >= 5) {
-            $tree->level += 1;
-            $tree->progress = 0;
-        }
-
-        if ($tree->level >= 10) {
-            $tree->level = 10;
-            $tree->status = 'MATURE';
-        }
-
-        $tree->last_cared_at = now();
-        $tree->next_care_at = now()->addMinutes(60);
-        $tree->save();
-
-        return response()->json([
-            'message' => 'Cuidado aplicado con éxito',
-            'tree' => [
-                'id' => $tree->id,
-                'level' => $tree->level,
-                'health' => $tree->health,
-                'progress' => $tree->progress,
-                'status' => $tree->status,
-                'next_care_at' => $tree->next_care_at,
-            ],
-        ], 200);
+                'message' => 'Cuidado aplicado con éxito',
+                'tree' => [
+                    'id' => $tree->id,
+                    'level' => $tree->level,
+                    'health' => $tree->health,
+                    'progress' => $tree->progress,
+                    'status' => $tree->status,
+                    'next_care_at' => $tree->next_care_at,
+                ],
+            ], 200);
+        });
     }
 
     // Cosechar un arbol maduro
