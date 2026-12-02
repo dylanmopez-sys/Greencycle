@@ -20,6 +20,8 @@ class AuthController extends Controller
     {
         // The "hashed" cast on User::password takes care of hashing this for us
         $user = User::create($request->validated());
+        
+        $user->refresh();
 
         // "api" is just a label for the token, it shows up later in personal_access_tokens.name
         $token = $user->createToken('api')->plainTextToken;

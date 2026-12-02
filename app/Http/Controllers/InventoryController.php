@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActiveEffect;
 use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\Trees;
@@ -11,9 +12,10 @@ use Illuminate\Support\Facades\DB;
 
 class InventoryController extends Controller
 {
+    // Listar el inventario y los efectos activos
     public function index(Request $request)
     {
-        $rows = Inventory::with('item')
+        $items = Inventory::with('item')
             ->where('user_id', $request->user()->id)
             ->where('quantity', '>', 0)
             ->get()
@@ -25,9 +27,22 @@ class InventoryController extends Controller
                 'quantity' => $r->quantity,
             ]);
 
-        return response()->json($rows->values());
+        $effects = ActiveEffect::where('user_id', $request->user()->id)
+            ->where('expires_at', '>', now())
+            ->get()
+            ->map(fn ($e) => [
+                'tree_id' => $e->tree_id,
+                'effect_type' => $e->effect_type,
+                'expires_at' => $e->expires_at,
+            ]);
+
+        return response()->json([
+            'data' => $items->values(),
+            'active_effects' => $effects->values(),
+        ]);
     }
 
+    // Usar un item en un arbol
     public function use(Request $request, Item $item)
     {
         $data = $request->validate([
@@ -37,7 +52,6 @@ class InventoryController extends Controller
         return DB::transaction(function () use ($request, $item, $data) {
             $tree = Trees::whereKey($data['tree_id'])->lockForUpdate()->firstOrFail();
 
-            // 403 si el árbol no es del usuario (reutiliza tu policy)
             $this->authorize('care', $tree);
 
             if ($tree->status !== 'ACTIVE') {
@@ -57,11 +71,16 @@ class InventoryController extends Controller
             }
 
             $inv->decrement('quantity');
-            EffectService::apply($tree, $item); // si lanza excepción, todo se revierte
+            $effect = EffectService::apply($tree, $item);
 
             return response()->json([
                 'message' => 'Ítem usado con éxito',
                 'quantity' => $inv->fresh()->quantity,
+                'effect' => [
+                    'effect_type' => $effect->effect_type,
+                    'started_at' => $effect->started_at,
+                    'expires_at' => $effect->expires_at,
+                ],
             ]);
         });
     }

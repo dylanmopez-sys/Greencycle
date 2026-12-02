@@ -10,8 +10,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 class EffectService
 {
     // Activa el efecto de un item sobre un arbol
-    public static function apply(Trees $tree, Item $item): void
-    {
+    public static function apply(Trees $tree, Item $item): ActiveEffect{
         if (CareService::hasActiveEffect($tree, $item->effect_type)) {
             throw new HttpResponseException(response()->json([
                 'error' => 'Este efecto ya está activo en el árbol.',
@@ -24,7 +23,7 @@ class EffectService
             ? now()->addMinutes($item->duration_minutes)
             : now()->addYears(10);
 
-        ActiveEffect::create([
+        return ActiveEffect::create([
             'user_id' => $tree->user_id,
             'tree_id' => $tree->id,
             'item_id' => $item->id,

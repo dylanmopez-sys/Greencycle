@@ -51,6 +51,8 @@ class TreesController extends Controller
             return response()->json([], 404);
         }
 
+        $tree->load(['activeEffects' => fn ($q) => $q->where('expires_at', '>', now())]);
+
         return response()->json($tree);
     }
 
